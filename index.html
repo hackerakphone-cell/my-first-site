@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wall4K - Ultra HD Wallpapers</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">Wall<span>4K</span></div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search wallpapers (e.g. neon, nature, space)...">
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Stunning 4K Wallpapers</h1>
+      <p>Browse, preview, and download high-resolution backgrounds for desktop and mobile.</p>
+      <div class="filters" id="filterButtons">
+        <button class="filter-btn active" data-category="all">All</button>
+        <button class="filter-btn" data-category="nature">Nature</button>
+        <button class="filter-btn" data-category="space">Space</button>
+        <button class="filter-btn" data-category="cyberpunk">Cyberpunk</button>
+        <button class="filter-btn" data-category="abstract">Abstract</button>
+      </div>
+    </section>
+
+    <section class="gallery" id="wallpaperGrid">
+      <!-- Wallpapers are injected by JavaScript -->
+    </section>
+  </main>
+
+  <!-- Preview Modal -->
+  <div class="modal" id="previewModal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeModal" aria-label="Close preview">&times;</button>
+      <img id="modalImage" src="" alt="Wallpaper Preview">
+      <div class="modal-footer">
+        <div>
+          <h2 id="modalTitle">Wallpaper Title</h2>
+          <p id="modalMeta">3840 x 2160 • 4K Ultra HD</p>
+        </div>
+        <a id="downloadBtn" class="download-btn" href="#" target="_blank" rel="noopener" download>
+          Download 4K
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>&copy; 2026 Wall4K. Built with HTML, CSS &amp; JavaScript.</p>
+  </footer>
+
+  <script>
+    const wallpapers = [
+      {
+        title: "Misty Mountain Peaks",
+        category: "nature",
+        resolution: "3840 x 2160",
+        thumb: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
+        full: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=3840&q=90"
+      },
+      {
+        title: "Deep Nebula Galaxy",
+        category: "space",
+        resolution: "3840 x 2160",
+        thumb: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=800&q=80",
+        full: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=3840&q=90"
+      },
+      {
+        title: "Neon Rain City",
+        category: "cyberpunk",
+        resolution: "3840 x 2160",
+        thumb: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=800&q=80",
+        full: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=3840&q=90"
+      },
+      {
+        title: "Liquid Color Waves",
+        category: "abstract",
+        resolution: "3840 x 2160",
+        thumb: "https://images.unsplash.com/photo-1557672172-298e090bd0f1?auto=format&fit=crop&w=800&q=80",
+        full: "https://images.unsplash.com/photo-1557672172-298e090bd0f1?auto=format&fit=crop&w=3840&q=90"
+      },
+      {
+        title: "Aurora Borealis Night",
+        category: "nature",
+        resolution: "3840 x 2160",
+        thumb: "https://images.unsplash.com/photo-1483347756197-71ef80e95f73?auto=format&fit=crop&w=800&q=80",
+        full: "https://images.unsplash.com/photo-1483347756197-71ef80e95f73?auto=format&fit=crop&w=3840&q=90"
+      },
+      {
+        title: "Milky Way Horizon",
+        category: "space",
+        resolution: "3840 x 2160",
+        thumb: "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=800&q=80",
+        full: "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=3840&q=90"
+      },
+      {
+        title: "Futuristic Tokyo Street",
+        category: "cyberpunk",
+        resolution: "3840 x 2160",
+        thumb: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80",
+        full: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=3840&q=90"
+      },
+      {
+        title: "Dark Geometric Flow",
+        category: "abstract",
+        resolution: "3840 x 2160",
+        thumb: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80",
+        full: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=3840&q=90"
+      }
+    ];
+
+    const grid = document.getElementById("wallpaperGrid");
+    const searchInput = document.getElementById("searchInput");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    const modal = document.getElementById("previewModal");
+    const modalImage = document.getElementById("modalImage");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalMeta = document.getElementById("modalMeta");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const closeModal = document.getElementById("closeModal");
+
+    let activeCategory = "all";
+
+    function renderWallpapers() {
+      const query = searchInput.value.toLowerCase().trim();
+      const filtered = wallpapers.filter((item) => {
+        const matchesCategory = activeCategory === "all" || item.category === activeCategory;
+        const matchesQuery =
+          item.title.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
+        return matchesCategory && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="empty-msg">No wallpapers found for "${query}".</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map(
+          (item, index) => `
+          <article class="card" data-title="${item.title}">
+            <img src="${item.thumb}" alt="${item.title}" loading="lazy">
+            <div class="card-overlay">
+              <div class="card-info">
+                <h3>${item.title}</h3>
+                <span>${item.category.toUpperCase()} • ${item.resolution}</span>
+              </div>
+              <button class="preview-btn" onclick="openPreview('${item.title.replace(/'/g, "\\'")}')">
+                View 4K
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    function openPreview(title) {
+      const item = wallpapers.find((w) => w.title === title);
+      if (!item) return;
+      modalImage.src = item.full;
+      modalImage.alt = item.title;
+      modalTitle.textContent = item.title;
+      modalMeta.textContent = `${item.category.toUpperCase()} • ${item.resolution} Ultra HD`;
+      downloadBtn.href = item.full;
+      modal.classList.add("open");
+    }
+
+    closeModal.addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.category;
+        renderWallpapers();
+      });
+    });
+
+    searchInput.addEventListener("input", renderWallpapers);
+
+    renderWallpapers();
+  </script>
+</body>
+</html>
